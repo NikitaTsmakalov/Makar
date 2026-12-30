@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Меню по датам — Роданика{% endblock %}
+{% block content %}<div class="page-head"><div><h1>Меню на дату</h1><p class="muted">{{ "Меню составлено, можно изменить." if exists else "На эту дату меню ещё нет." }}</p></div></div>
+<form method="get" class="date-filter"><label>Дата обеда<input type="date" name="date" value="{{ lunch_date }}" onchange="this.form.submit()"></label></form>
+<form method="post" class="panel stack-form"><input type="hidden" name="date" value="{{ lunch_date }}">
+<label>Принимать заказы до<input type="datetime-local" name="deadline" value="{{ deadline }}" required></label>
+<div class="table-wrap"><table><tr><th>В меню</th><th>Блюдо</th><th>Цена, ₽</th></tr>{% for d in dishes %}<tr><td><input type="checkbox" name="use_{{ d.id }}" aria-label="{{ d.name }}" {% if d.id in prices %}checked{% endif %}></td><td>{{ d.name }}</td><td><input type="number" min="0" step="1" name="price_{{ d.id }}" value="{{ prices.get(d.id, d.price|int) }}"></td></tr>{% endfor %}</table></div>
+<button class="btn primary">Сохранить меню</button></form>{% endblock %}

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: rodanika
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: RODANIKA_DB_PATH
+        value: /var/data/rodanika.db
+    disk:
+      name: rodanika-data
+      mountPath: /var/data
+      sizeGB: 1

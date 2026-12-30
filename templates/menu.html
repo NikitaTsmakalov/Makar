@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Роданика — вкус, который вдохновляет{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='rd.css') }}">
+<div class="rd {{ '' if is_open else 'closed' }}" data-base="{{ url_for('static', filename='dishes/') }}">
+<section class="rd-hero"><h1>Роданика</h1><p>Покрутите меню и нажмите на блюдо</p><div class="rd-stage"><div class="rd-ring"></div></div></section>
+<label class="rd-date">Дата обеда<input type="date" form="order-form" min="{{ today }}" value="{{ lunch_date }}" onchange="location.href='{{ url_for('menu') }}?date='+this.value"></label>
+<form method="post" action="{{ url_for('place_order') }}" id="order-form">
+<input type="hidden" name="lunch_date" value="{{ lunch_date }}">
+<p class="rd-note">Ваш код: <b>{{ my_code }}</b>. {% if not day %}Меню на эту дату ещё не составлено.{% elif is_open %}Заказ можно менять до {{ day.deadline[8:10] }}.{{ day.deadline[5:7] }} {{ day.deadline[11:] }}.{% else %}Приём заказов окончен.{% endif %}</p>
+{% set keys = {'Борщ со сметаной':'borscht','Куриная котлета с пюре':'chicken','Паста с сыром':'pasta','Овощной салат':'salad','Компот':'compote'} %}
+<div class="rd-list">{% for dish in dishes %}
+<article class="rd-card" data-key="{{ keys.get(dish.name,'borscht') }}">
+<canvas tabindex="0" role="img" aria-label="{{ dish.name }}: тяните или нажимайте стрелки, чтобы повернуть"></canvas>
+<h3>{{ dish.name }}</h3><p class="rd-desc">{{ dish.description }}</p>
+<p class="rd-ing">{{ dish.ingredients or 'Состав уточните на кухне.' }}</p>
+<div class="rd-row"><span class="rd-price">{{ "%.0f"|format(dish.price) }} ₽</span>
+<fieldset class="quantity-control" {% if not is_open %}disabled{% endif %}><button type="button" class="qty-minus" aria-label="Меньше">−</button><input type="number" min="0" max="30" step="1" value="{{ chosen.get(dish.id, 0) }}" name="dish_{{ dish.id }}" data-price="{{ dish.price }}" aria-label="Количество"><button type="button" class="qty-plus" aria-label="Больше">+</button></fieldset>
+<span class="rd-sum"></span>
+<button type="button" class="rd-btn rd-open">На весь экран</button></div></article>
+{% endfor %}</div>
+<div class="rd-dock"><span>Порций: <b id="cart-count">0</b></span><span><b id="cart-total">0</b> ₽</span>{% if is_open %}<button class="rd-btn rd-go" type="submit">{{ "Сохранить изменения" if orders else "Оформить заказ" }}</button>{% endif %}</div>
+</form>
+<div class="rd-full" role="dialog" aria-modal="true" aria-label="Блюдо"><button type="button" class="rd-btn rd-x">Закрыть</button>
+<canvas tabindex="0"></canvas><h2 data-f="h3"></h2><p data-f=".rd-desc"></p><h4>Из чего сделано</h4><ul class="rd-chips"></ul><p class="rd-price" data-f=".rd-price"></p>
+<div class="rd-row"><button type="button" class="rd-btn rd-prev" aria-label="Предыдущее блюдо">‹</button><button type="button" class="rd-btn rd-add"></button><button type="button" class="rd-btn rd-next" aria-label="Следующее блюдо">›</button></div></div>
+</div>
+{% if orders %}<section class="panel existing-order"><h2>Ваш заказ на {{ lunch_date }}</h2><div class="table-wrap"><table><tr><th>Блюдо</th><th>Порции</th><th>Цена</th><th>Статус</th></tr>{% for item in orders %}<tr><td>{{ item.name }}</td><td>{{ item.quantity }}</td><td>{{ item.price*item.quantity }} ₽</td><td><span class="status">{{ item.status }}</span></td></tr>{% endfor %}<tr><th colspan="2">Итого</th><th>{{ order_total }} ₽</th><th></th></tr></table></div></section>{% endif %}
+<script src="{{ url_for('static', filename='order.js') }}"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="{{ url_for('static', filename='dish3d.js') }}"></script><script src="{{ url_for('static', filename='rd.js') }}"></script>
+{% endblock %}

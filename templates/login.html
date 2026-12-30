@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Вход — Роданика{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-art"><div class="sun"></div><p class="eyebrow">ВКУСНО. УДОБНО. ВОВРЕМЯ.</p><h1>Ваш обед<br>начинается здесь.</h1><p>Выбирайте любимые блюда, а мы позаботимся, чтобы кухня получила ваш заказ.</p></div>
+  <form class="login-card" method="post"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h2>Войти в Роданику</h2>
+    <label>Логин<input name="username" required autocomplete="username" placeholder="Ваш логин"></label>
+    <label>Пароль<input type="password" name="password" required autocomplete="current-password" placeholder="Ваш пароль"></label>
+    <button class="btn primary full">Войти в сервис</button>
+    <p class="muted small">Тестовые учётные записи указаны в README проекта.</p>
+  </form>
+</section>
+{% endblock %}
